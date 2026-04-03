@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-const String kBaseUrl = 'http://localhost:8000';
+const String kBaseUrl = 'https://petscan-21fa0727a415.herokuapp.com';
 
 Color painScoreColor(int score) {
   if (score <= 3) return const Color(0xFF4CAF50);
