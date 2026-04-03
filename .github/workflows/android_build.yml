@@ -38,6 +38,9 @@ jobs:
           cd frontend
           flutter pub get
 
+      - name: Accept Android Licenses
+        run: yes | flutter doctor --android-licenses
+
       - name: Build APK
         run: |
           cd frontend
