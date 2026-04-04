@@ -92,20 +92,55 @@ def health_check():
 @app.get("/test-db")
 def test_db(db: Session = Depends(get_db)):
     """Diagnostic endpoint to test DB read and write."""
-    import uuid
     from sqlalchemy import text
+    import uuid
     try:
-        # Test 1: Raw read
+        # 1. Test Read
         db.execute(text("SELECT 1"))
-        # Test 2: Count users
+        
+        # 2. Test Write (Critical for Signup check)
+        temp_id = str(uuid.uuid4())
+        db.execute(
+            text("INSERT INTO users (id, full_name, email, hashed_password) VALUES (:id, :name, :email, :pass)"),
+            {"id": temp_id, "name": "Test", "email": f"test-{temp_id}@test.com", "pass": "test"}
+        )
+        db.execute(text("DELETE FROM users WHERE id = :id"), {"id": temp_id})
+        db.commit()
+        
         user_count = db.execute(text("SELECT COUNT(*) FROM users")).scalar()
         return {
-            "status": "✅ Database is working",
-            "read": "ok",
+            "status": "✅ Database is fully working (Read & Write OK)",
             "user_count": user_count,
         }
     except Exception as e:
-        return {"status": "❌ Database error", "error": str(e)}
+        db.rollback()
+        return {"status": "❌ Database write error", "error": str(e)}
+
+
+@app.get("/seed-dummy-user")
+def seed_user(db: Session = Depends(get_db)):
+    """Seed a dummy user for testing login."""
+    try:
+        test_email = "test@petscan.com"
+        test_pass = "12345"
+        
+        # Check if already exists
+        exists = db.execute(text("SELECT * FROM users WHERE email = :email"), {"email": test_email}).first()
+        if exists:
+            return {"status": "User already exists", "email": test_email, "pass": test_pass}
+        
+        # Create user manually to bypass validation
+        uid = str(uuid.uuid4())
+        hashed = get_password_hash(test_pass)
+        db.execute(
+            text("INSERT INTO users (id, full_name, email, hashed_password) VALUES (:id, :name, :email, :pass)"),
+            {"id": uid, "name": "Test User", "email": test_email, "pass": hashed}
+        )
+        db.commit()
+        return {"status": "✅ Dummy user created!", "email": test_email, "pass": test_pass}
+    except Exception as e:
+        db.rollback()
+        return {"status": "❌ Seed error", "error": str(e)}
 
 
 # ── User Authentication ──────────────────────────────────────────────────────
