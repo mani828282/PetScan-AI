@@ -88,6 +88,17 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 def health_check():
     return {"status": "PetScan API is running 🐾"}
 
+# --- Global Error Handler for Debugging ---
+from fastapi.responses import JSONResponse
+import traceback
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request, exc):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": str(exc), "traceback": traceback.format_exc()},
+    )
+
 
 @app.get("/test-db")
 def test_db(db: Session = Depends(get_db)):
