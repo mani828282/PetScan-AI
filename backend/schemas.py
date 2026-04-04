@@ -62,7 +62,7 @@ class UserLogin(BaseModel):
 class UserOut(UserBase):
     id: str
     profile_photo_url: Optional[str] = None
-    created_at: datetime
+    created_at: Optional[datetime] = None
     model_config = {"from_attributes": True}
 
 class Token(BaseModel):

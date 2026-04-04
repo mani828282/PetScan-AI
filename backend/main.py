@@ -107,27 +107,31 @@ def test_db(db: Session = Depends(get_db)):
 @app.get("/seed-dummy-user")
 def seed_user(db: Session = Depends(get_db)):
     """Seed a dummy user for testing login."""
+    from datetime import datetime
     try:
         test_email = "test@petscan.com"
         test_pass = "12345"
         
-        # Check if already exists
-        exists = db.query(User).filter(User.email == test_email).first()
-        if exists:
-            return {"status": "User already exists", "email": test_email, "pass": test_pass}
+        # 1. Delete the old corrupted version if it exists
+        old_user = db.query(User).filter(User.email == test_email).first()
+        if old_user:
+            db.delete(old_user)
+            db.commit()
+            print(f"🗑️ Deleted old corrupted user {test_email}")
         
-        # Create user
+        # 2. Create user cleanly with explicit timestamp
         uid = str(uuid.uuid4())
         hashed = get_password_hash(test_pass)
         new_user = User(
             id=uid,
             full_name="Test User",
             email=test_email,
-            password=hashed
+            password=hashed,
+            created_at=datetime.utcnow()
         )
         db.add(new_user)
         db.commit()
-        return {"status": "✅ Dummy user created!", "email": test_email, "pass": test_pass}
+        return {"status": "✅ Dummy user created successfully!", "email": test_email, "pass": test_pass}
     except Exception as e:
         db.rollback()
         return {"status": "❌ Seed error", "error": str(e)}
