@@ -39,7 +39,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     imageUrl: 'assets/images/dashboard/scan_bg_v2.png',
                     onTap: () => _showSpeciesSelection(context),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 28),
                   
                   _ActionCard(
                     title: 'REGISTER NEW PET',
@@ -51,7 +51,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       MaterialPageRoute(builder: (_) => const RegisterPetScreen()),
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 28),
 
                   _ActionCard(
                     title: 'PET PASSPORTS',
@@ -310,7 +310,7 @@ class _ActionCard extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: GlassCard(
-            height: 140,
+            height: 175,
             padding: EdgeInsets.zero,
             borderRadius: 30,
             child: Stack(
@@ -358,7 +358,7 @@ class _ActionCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(28),
                 child: Row(
                   children: [
                     Container(
@@ -406,7 +406,7 @@ class _ActionCard extends StatelessWidget {
                               subtitle,
                               style: TextStyle(
                                 color: Colors.white.withValues(alpha: 0.8),
-                                fontSize: 11,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.3,
                               ),

@@ -47,49 +47,32 @@ class _PetScanLoginPageState extends State<PetScanLoginPage> with TickerProvider
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Full-screen Cinematic Pet Background
-          Positioned.fill(
-            child: Image.asset(
-              'assets/images/premium_pet_bg.png',
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                return Container(
-                  color: const Color(0xFF0D0D1A),
-                  alignment: Alignment.center,
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.error_outline, color: Color(0xFF6C63FF), size: 40),
-                      const SizedBox(height: 12),
-                      const Text(
-                        'IMAGE ASSET NOT LOADED\nEnsure you did a FULL RESTART',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        error.toString(),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white54, fontSize: 9),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-          // 2. Sophisticated Backdrop Layer (More transparent center)
+          // 1. Sleek Modern Gradient Background (Replacing image)
           Positioned.fill(
             child: Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
                   colors: [
-                    Colors.black.withValues(alpha: 0.1),
-                    Colors.black.withValues(alpha: 0.45),
+                    Color(0xFF0D0D1A),
+                    Color(0xFF1A1A2E),
+                    Color(0xFF0D0D1A),
                   ],
                 ),
+              ),
+            ),
+          ),
+          // 2. Subtle Glow Accents (Optional, for depth)
+          Positioned(
+            top: -150,
+            left: -150,
+            child: Container(
+              width: 400,
+              height: 400,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: const Color(0xFF6C63FF).withValues(alpha: 0.05),
               ),
             ),
           ),
