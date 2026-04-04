@@ -92,29 +92,32 @@ def health_check():
 @app.get("/test-db")
 def test_db(db: Session = Depends(get_db)):
     """Diagnostic endpoint to test DB read and write."""
-    from sqlalchemy import text
+    from sqlalchemy import text, inspect
     import uuid
     try:
         # 1. Test Read
         db.execute(text("SELECT 1"))
         
-        # 2. Test Write (Critical for Signup check)
+        # 2. Get Columns
+        inspector = inspect(db.get_bind())
+        cols = [c['name'] for c in inspector.get_columns('users')]
+        
+        # 3. Test Write
         temp_id = str(uuid.uuid4())
         db.execute(
-            text("INSERT INTO users (id, full_name, email, hashed_password) VALUES (:id, :name, :email, :pass)"),
+            text(f"INSERT INTO users (id, full_name, email, {cols[3]}) VALUES (:id, :name, :email, :pass)"),
             {"id": temp_id, "name": "Test", "email": f"test-{temp_id}@test.com", "pass": "test"}
         )
         db.execute(text("DELETE FROM users WHERE id = :id"), {"id": temp_id})
         db.commit()
         
-        user_count = db.execute(text("SELECT COUNT(*) FROM users")).scalar()
         return {
-            "status": "✅ Database is fully working (Read & Write OK)",
-            "user_count": user_count,
+            "status": "✅ Database is working",
+            "columns": cols,
         }
     except Exception as e:
         db.rollback()
-        return {"status": "❌ Database write error", "error": str(e)}
+        return {"status": "❌ Database error", "error": str(e)}
 
 
 @app.get("/seed-dummy-user")
