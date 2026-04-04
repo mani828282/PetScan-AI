@@ -12,6 +12,24 @@ class ApiService {
   static String? get token => _token;
   static Map<String, dynamic>? get user => _user;
 
+  /// Safely decode the response body. If it's not valid JSON (e.g., HTML error
+  /// page from Heroku), return a helpful error string instead of crashing.
+  static Map<String, dynamic> _safeDecodeMap(http.Response res) {
+    try {
+      final decoded = jsonDecode(res.body);
+      if (decoded is Map<String, dynamic>) return decoded;
+      return {'detail': decoded.toString()};
+    } catch (_) {
+      // Server returned HTML or empty body
+      return {'detail': 'Server error (${res.statusCode}). Please try again.'};
+    }
+  }
+
+  static String _extractError(http.Response res, String fallback) {
+    final body = _safeDecodeMap(res);
+    return body['detail']?.toString() ?? fallback;
+  }
+
   // Sign up
   static Future<Map<String, dynamic>> signup(
     String name,
@@ -33,8 +51,7 @@ class ApiService {
       _user = data['user'];
       return data;
     }
-    final error = jsonDecode(res.body);
-    throw Exception(error['detail'] ?? 'Signup failed');
+    throw Exception(_extractError(res, 'Signup failed'));
   }
 
   // Login
@@ -53,8 +70,7 @@ class ApiService {
       _user = data['user'];
       return data;
     }
-    final error = jsonDecode(res.body);
-    throw Exception(error['detail'] ?? 'Login failed');
+    throw Exception(_extractError(res, 'Login failed'));
   }
 
   // Register a new pet
@@ -72,28 +88,34 @@ class ApiService {
     if (res.statusCode == 200) {
       return jsonDecode(res.body);
     }
-    throw Exception('Failed to register pet: ${res.body}');
+    throw Exception(_extractError(res, 'Failed to register pet'));
   }
 
   // Get full pet profile
   static Future<Map<String, dynamic>> getPet(String petId) async {
-    final res = await http.get(Uri.parse('$_base/pet/$petId'));
+    final res = await http.get(
+      Uri.parse('$_base/pet/$petId'),
+      headers: {'Authorization': 'Bearer $_token'},
+    );
     if (res.statusCode == 200) {
       return jsonDecode(res.body);
     }
-    throw Exception('Pet not found');
+    throw Exception(_extractError(res, 'Pet not found'));
   }
 
   // List all pets (optionally filtered by species)
   static Future<List<dynamic>> listPets({String? species}) async {
-    final uri = Uri.parse(
-      '$_base/pets',
-    ).replace(queryParameters: species != null ? {'species': species} : null);
-    final res = await http.get(uri);
+    final uri = Uri.parse('$_base/pets').replace(
+      queryParameters: species != null ? {'species': species} : null,
+    );
+    final res = await http.get(
+      uri,
+      headers: {'Authorization': 'Bearer $_token'},
+    );
     if (res.statusCode == 200) {
       return jsonDecode(res.body) as List;
     }
-    throw Exception('Failed to fetch pets');
+    throw Exception(_extractError(res, 'Failed to fetch pets'));
   }
 
   // Analyze image for pain
@@ -104,6 +126,7 @@ class ApiService {
     String? petId,
   }) async {
     var request = http.MultipartRequest('POST', Uri.parse('$_base/analyze'));
+    request.headers['Authorization'] = 'Bearer $_token';
     request.fields['species'] = species;
     if (petId != null) request.fields['pet_id'] = petId;
     request.files.add(
@@ -114,16 +137,19 @@ class ApiService {
     if (res.statusCode == 200) {
       return jsonDecode(res.body);
     }
-    throw Exception('Analysis failed: ${res.body}');
+    throw Exception(_extractError(res, 'Analysis failed'));
   }
 
   // Get scan history for a pet
   static Future<List<dynamic>> getPetScans(String petId) async {
-    final res = await http.get(Uri.parse('$_base/pet/$petId/scans'));
+    final res = await http.get(
+      Uri.parse('$_base/pet/$petId/scans'),
+      headers: {'Authorization': 'Bearer $_token'},
+    );
     if (res.statusCode == 200) {
       return jsonDecode(res.body) as List;
     }
-    throw Exception('Failed to fetch scans');
+    throw Exception(_extractError(res, 'Failed to fetch scans'));
   }
 
   // Update profile name
@@ -141,7 +167,7 @@ class ApiService {
       _user = data;
       return data;
     }
-    throw Exception(jsonDecode(res.body)['detail'] ?? 'Update failed');
+    throw Exception(_extractError(res, 'Update failed'));
   }
 
   // Change password
@@ -155,9 +181,7 @@ class ApiService {
       body: jsonEncode({'old_password': oldPass, 'new_password': newPass}),
     );
     if (res.statusCode != 200) {
-      throw Exception(
-        jsonDecode(res.body)['detail'] ?? 'Password change failed',
-      );
+      throw Exception(_extractError(res, 'Password change failed'));
     }
   }
 
@@ -171,7 +195,7 @@ class ApiService {
     if (res.statusCode == 200) {
       if (_user != null) _user!['profile_photo_url'] = photoUrl;
     } else {
-      throw Exception(jsonDecode(res.body)['detail'] ?? 'Avatar update failed');
+      throw Exception(_extractError(res, 'Avatar update failed'));
     }
   }
 }
