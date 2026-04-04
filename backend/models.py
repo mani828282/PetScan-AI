@@ -15,7 +15,7 @@ class User(Base):
     id = Column(String(36), primary_key=True, default=generate_uuid, index=True)
     full_name = Column(String(100), nullable=False)
     email = Column(String(150), unique=True, index=True, nullable=False)
-    hashed_password = Column(String(255), nullable=False)
+    password = Column(String(255), nullable=False)
     profile_photo_url = Column(String(255), nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, server_default=func.now())
 

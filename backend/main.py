@@ -92,31 +92,15 @@ def health_check():
 @app.get("/test-db")
 def test_db(db: Session = Depends(get_db)):
     """Diagnostic endpoint to test DB read and write."""
-    from sqlalchemy import text, inspect
-    import uuid
+    from sqlalchemy import text
     try:
-        # 1. Test Read
         db.execute(text("SELECT 1"))
-        
-        # 2. Get Columns
-        inspector = inspect(db.get_bind())
-        cols = [c['name'] for c in inspector.get_columns('users')]
-        
-        # 3. Test Write
-        temp_id = str(uuid.uuid4())
-        db.execute(
-            text(f"INSERT INTO users (id, full_name, email, {cols[3]}) VALUES (:id, :name, :email, :pass)"),
-            {"id": temp_id, "name": "Test", "email": f"test-{temp_id}@test.com", "pass": "test"}
-        )
-        db.execute(text("DELETE FROM users WHERE id = :id"), {"id": temp_id})
-        db.commit()
-        
+        user_count = db.execute(text("SELECT COUNT(*) FROM users")).scalar()
         return {
             "status": "✅ Database is working",
-            "columns": cols,
+            "user_count": user_count,
         }
     except Exception as e:
-        db.rollback()
         return {"status": "❌ Database error", "error": str(e)}
 
 
@@ -128,17 +112,20 @@ def seed_user(db: Session = Depends(get_db)):
         test_pass = "12345"
         
         # Check if already exists
-        exists = db.execute(text("SELECT * FROM users WHERE email = :email"), {"email": test_email}).first()
+        exists = db.query(User).filter(User.email == test_email).first()
         if exists:
             return {"status": "User already exists", "email": test_email, "pass": test_pass}
         
-        # Create user manually to bypass validation
+        # Create user
         uid = str(uuid.uuid4())
         hashed = get_password_hash(test_pass)
-        db.execute(
-            text("INSERT INTO users (id, full_name, email, hashed_password) VALUES (:id, :name, :email, :pass)"),
-            {"id": uid, "name": "Test User", "email": test_email, "pass": hashed}
+        new_user = User(
+            id=uid,
+            full_name="Test User",
+            email=test_email,
+            password=hashed
         )
+        db.add(new_user)
         db.commit()
         return {"status": "✅ Dummy user created!", "email": test_email, "pass": test_pass}
     except Exception as e:
@@ -159,7 +146,7 @@ def signup(user_data: UserCreate, db: Session = Depends(get_db)):
     new_user = User(
         full_name=user_data.full_name,
         email=user_data.email,
-        hashed_password=get_password_hash(user_data.password)
+        password=get_password_hash(user_data.password)
     )
     db.add(new_user)
     db.commit()
@@ -176,7 +163,7 @@ def signup(user_data: UserCreate, db: Session = Depends(get_db)):
 @app.post("/login", response_model=Token)
 def login(login_data: UserLogin, db: Session = Depends(get_db)):
     db_user = db.query(User).filter(User.email == login_data.email).first()
-    if not db_user or not verify_password(login_data.password, db_user.hashed_password):
+    if not db_user or not verify_password(login_data.password, db_user.password):
         raise HTTPException(status_code=401, detail="Invalid email or password")
     
     access_token = create_access_token(data={"sub": db_user.email})
