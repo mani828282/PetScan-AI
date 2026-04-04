@@ -41,6 +41,16 @@ def run_migrations():
                 if 'full_name' not in user_cols:
                     print("DEBUG: Adding missing 'full_name' column to 'users' table...")
                     conn.execute(text("ALTER TABLE users ADD COLUMN full_name VARCHAR(100);"))
+                
+                # Handle password column (rename from hashed_password if it exists)
+                if 'password' not in user_cols:
+                    if 'hashed_password' in user_cols:
+                        print("DEBUG: Renaming 'hashed_password' to 'password'...")
+                        conn.execute(text("ALTER TABLE users RENAME COLUMN hashed_password TO password;"))
+                    else:
+                        print("DEBUG: Adding missing 'password' column to 'users' table...")
+                        conn.execute(text("ALTER TABLE users ADD COLUMN password VARCHAR(255);"))
+
                 if 'profile_photo_url' not in user_cols:
                     print("DEBUG: Adding missing 'profile_photo_url' column to 'users' table...")
                     conn.execute(text("ALTER TABLE users ADD COLUMN profile_photo_url VARCHAR(255);"))
