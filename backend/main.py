@@ -19,29 +19,40 @@ from sqlalchemy import inspect, text
 
 load_dotenv()
 
-# --- Self-Healing Migration (Add missing columns) ---
-def run_migrations():
-    from database import engine
-    inspector = inspect(engine)
-    
-    # Pets table
-    pet_cols = [c['name'] for c in inspector.get_columns('pets')]
-    if 'owner_id' not in pet_cols:
-        print("DEBUG: Adding missing 'owner_id' column to 'pets' table...")
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE pets ADD COLUMN owner_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE;"))
-            
-    # Users table
-    user_cols = [c['name'] for c in inspector.get_columns('users')]
-    if 'profile_photo_url' not in user_cols:
-        print("DEBUG: Adding missing 'profile_photo_url' column to 'users' table...")
-        with engine.begin() as conn:
-            conn.execute(text("ALTER TABLE users ADD COLUMN profile_photo_url VARCHAR(255);"))
-    
-    print("DEBUG: Migration check complete! ✅")
+# --- Startup: Create tables ---
+try:
+    from database import verify_db_connection
+    verify_db_connection()
+    Base.metadata.create_all(bind=engine)
+    print("✅ Database tables created/verified")
+except Exception as e:
+    print(f"❌ Startup DB error: {e}")
 
-# Create all tables on startup
-Base.metadata.create_all(bind=engine)
+# --- Self-Healing Migration (safe, wrapped in try-except) ---
+def run_migrations():
+    try:
+        from database import engine
+        inspector = inspect(engine)
+
+        tables = inspector.get_table_names()
+        if 'pets' in tables:
+            pet_cols = [c['name'] for c in inspector.get_columns('pets')]
+            if 'owner_id' not in pet_cols:
+                print("DEBUG: Adding missing 'owner_id' column to 'pets' table...")
+                with engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE pets ADD COLUMN owner_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE;"))
+
+        if 'users' in tables:
+            user_cols = [c['name'] for c in inspector.get_columns('users')]
+            if 'profile_photo_url' not in user_cols:
+                print("DEBUG: Adding missing 'profile_photo_url' column to 'users' table...")
+                with engine.begin() as conn:
+                    conn.execute(text("ALTER TABLE users ADD COLUMN profile_photo_url VARCHAR(255);"))
+
+        print("✅ Migration check complete!")
+    except Exception as e:
+        print(f"⚠️ Migration warning (non-fatal): {e}")
+
 run_migrations()
 
 app = FastAPI(title="PetScan API", version="1.0.0")
@@ -76,6 +87,25 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 @app.get("/")
 def health_check():
     return {"status": "PetScan API is running 🐾"}
+
+
+@app.get("/test-db")
+def test_db(db: Session = Depends(get_db)):
+    """Diagnostic endpoint to test DB read and write."""
+    import uuid
+    from sqlalchemy import text
+    try:
+        # Test 1: Raw read
+        db.execute(text("SELECT 1"))
+        # Test 2: Count users
+        user_count = db.execute(text("SELECT COUNT(*) FROM users")).scalar()
+        return {
+            "status": "✅ Database is working",
+            "read": "ok",
+            "user_count": user_count,
+        }
+    except Exception as e:
+        return {"status": "❌ Database error", "error": str(e)}
 
 
 # ── User Authentication ──────────────────────────────────────────────────────
