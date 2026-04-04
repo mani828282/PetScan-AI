@@ -35,19 +35,34 @@ def run_migrations():
         inspector = inspect(engine)
 
         tables = inspector.get_table_names()
-        if 'pets' in tables:
-            pet_cols = [c['name'] for c in inspector.get_columns('pets')]
-            if 'owner_id' not in pet_cols:
-                print("DEBUG: Adding missing 'owner_id' column to 'pets' table...")
-                with engine.begin() as conn:
-                    conn.execute(text("ALTER TABLE pets ADD COLUMN owner_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE;"))
-
         if 'users' in tables:
             user_cols = [c['name'] for c in inspector.get_columns('users')]
-            if 'profile_photo_url' not in user_cols:
-                print("DEBUG: Adding missing 'profile_photo_url' column to 'users' table...")
-                with engine.begin() as conn:
+            with engine.begin() as conn:
+                if 'full_name' not in user_cols:
+                    print("DEBUG: Adding missing 'full_name' column to 'users' table...")
+                    conn.execute(text("ALTER TABLE users ADD COLUMN full_name VARCHAR(100);"))
+                if 'profile_photo_url' not in user_cols:
+                    print("DEBUG: Adding missing 'profile_photo_url' column to 'users' table...")
                     conn.execute(text("ALTER TABLE users ADD COLUMN profile_photo_url VARCHAR(255);"))
+                if 'created_at' not in user_cols:
+                    print("DEBUG: Adding missing 'created_at' column to 'users' table...")
+                    conn.execute(text("ALTER TABLE users ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;"))
+
+        if 'pets' in tables:
+            pet_cols = [c['name'] for c in inspector.get_columns('pets')]
+            with engine.begin() as conn:
+                if 'owner_id' not in pet_cols:
+                    print("DEBUG: Adding missing 'owner_id' column to 'pets' table...")
+                    conn.execute(text("ALTER TABLE pets ADD COLUMN owner_id VARCHAR(36) REFERENCES users(id) ON DELETE CASCADE;"))
+                if 'owner_name' not in pet_cols:
+                    print("DEBUG: Adding missing 'owner_name' column to 'pets' table...")
+                    conn.execute(text("ALTER TABLE pets ADD COLUMN owner_name VARCHAR(100);"))
+                if 'owner_email' not in pet_cols:
+                    print("DEBUG: Adding missing 'owner_email' column to 'pets' table...")
+                    conn.execute(text("ALTER TABLE pets ADD COLUMN owner_email VARCHAR(150);"))
+                if 'created_at' not in pet_cols:
+                    print("DEBUG: Adding missing 'created_at' column to 'pets' table...")
+                    conn.execute(text("ALTER TABLE pets ADD COLUMN created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP;"))
 
         print("✅ Migration check complete!")
     except Exception as e:
@@ -97,6 +112,7 @@ async def global_exception_handler(request, exc):
     return JSONResponse(
         status_code=500,
         content={"detail": str(exc), "traceback": traceback.format_exc()},
+        headers={"Access-Control-Allow-Origin": "*"}  # Ensure CORS even on crash
     )
 
 
@@ -198,10 +214,10 @@ def update_profile(update_data: UserUpdate, current_user: User = Depends(get_cur
 
 @app.post("/user/me/change-password")
 def change_password(data: PasswordChange, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    if not verify_password(data.old_password, current_user.hashed_password):
+    if not verify_password(data.old_password, current_user.password):
         raise HTTPException(status_code=400, detail="Incorrect old password")
     
-    current_user.hashed_password = get_password_hash(data.new_password)
+    current_user.password = get_password_hash(data.new_password)
     db.commit()
     return {"message": "Password updated successfully"}
 
