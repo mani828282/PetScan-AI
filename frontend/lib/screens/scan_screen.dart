@@ -268,14 +268,32 @@ class _ScanScreenState extends State<ScanScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Icon(Icons.analytics_rounded, color: color, size: 22),
-              const SizedBox(width: 10),
-              const Text('Analysis Complete',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold)),
+              Row(
+                children: [
+                  Icon(Icons.auto_awesome_rounded, color: color, size: 18),
+                  const SizedBox(width: 8),
+                  const Text('AI NEURAL ANALYSIS',
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          letterSpacing: 1.2,
+                          fontWeight: FontWeight.w900)),
+                ],
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.15),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: color.withValues(alpha: 0.3)),
+                ),
+                child: Text(
+                  'COMPLETED',
+                  style: TextStyle(color: color, fontSize: 9, fontWeight: FontWeight.w900),
+                ),
+              ),
             ],
           ),
           const Divider(color: Colors.white12, height: 28),
@@ -287,12 +305,15 @@ class _ScanScreenState extends State<ScanScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(rec,
-                        style: TextStyle(
-                            color: color,
-                            fontSize: 22,
-                            fontWeight: FontWeight.bold)),
-                    const SizedBox(height: 6),
+                    Text(
+                      rec.toUpperCase(),
+                      style: TextStyle(
+                          color: color,
+                          fontSize: 24,
+                          letterSpacing: -0.5,
+                          fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 8),
                     _ConfidenceBar(confidence: confidence.toDouble()),
                   ],
                 ),
@@ -300,16 +321,19 @@ class _ScanScreenState extends State<ScanScreen> {
             ],
           ),
           const SizedBox(height: 16),
-          const Text('FINDINGS',
+          const Text('VISUAL BIOMARKERS & FINDINGS',
               style: TextStyle(
-                  color: Colors.white38,
-                  fontSize: 10,
+                  color: Colors.white24,
+                  fontSize: 9,
                   letterSpacing: 1.5,
-                  fontWeight: FontWeight.w700)),
-          const SizedBox(height: 8),
+                  fontWeight: FontWeight.w900)),
+          const SizedBox(height: 12),
           Text(findings,
-              style: const TextStyle(
-                  color: Colors.white70, fontSize: 13, height: 1.6)),
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.8),
+                  fontSize: 14,
+                  height: 1.6,
+                  fontWeight: FontWeight.w500)),
         ],
       ),
     );

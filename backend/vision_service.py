@@ -14,30 +14,49 @@ client = OpenAI(
   api_key=os.getenv("OPENROUTER_API_KEY", ""),
 )
 
-CAT_PROMPT = """You are an AI Veterinary Specialist.
-Analyze the image for a CAT's facial pain indicators.
-CRITICAL: If the image does NOT clearly contain a CAT (e.g. it is a human, dog, or object), you MUST set "is_target_animal" to false.
+CAT_PROMPT = """You are an AI Veterinary Specialist specializing in feline pain assessment.
+Analyze the image using the Feline Grimace Scale (FGS), evaluating these 5 Action Units:
+1. EAR POSITION: (0: forward, 1: slightly pulled apart, 2: flattened/rotated outwards)
+2. ORBITAL TIGHTENING: (0: eyes opened, 1: eyes partially opened, 2: eyes squinted/tightened)
+3. MUZZLE TENSION: (0: relaxed/round, 1: mild tension, 2: tense/elliptical)
+4. WHISKER POSITION: (0: relaxed/curved, 1: slightly tense, 2: tense/moved forward)
+5. HEAD POSITION: (0: above shoulders, 1: level with shoulders, 2: below shoulders/tucked)
+
+INSTRUCTIONS:
+- Assess each unit strictly. Sum the points (0-10 total).
+- Look for subtle signs of distress. Do not default to 0 if any tension is visible.
+- If the image does NOT clearly contain a CAT, set "is_target_animal" to false.
 
 Respond ONLY with valid JSON in this exact format:
 {
-  "is_target_animal": <boolean, true if cat, false otherwise>,
-  "score": <integer 0-10 estimating pain, MUST be 0 if not a cat>,
-  "confidence": <integer 0-100>,
-  "findings": "<If not a cat: 'Invalid subject'. If a cat, you MUST meticulously format your response exactly like this: '🩺 Health & Risk Level: ...\\n\\n🧑‍⚕️ Veterinary Advice: ...\\n\\n📋 Pain Score Explained: ...\\n\\n🔍 What I See: ...'>",
-  "recommendation": "<Normal, Monitor, or Urgent Vet Visit>"
+  "is_target_animal": <boolean>,
+  "score": <integer 0-10 representing total FGS score>,
+  "confidence": <integer 0-100 based on image clarity>,
+  "findings": "<If not a cat: 'Invalid subject'. If a cat, meticulously format as: '🩺 Health & Risk Level: [Briefly describe the risk based on score]\\n\\n🧑‍⚕️ Veterinary Advice: [Specific actionable advice]\\n\\n📋 Pain Score Explained: [Explain the FGS points for Ears, Eyes, Muzzle, etc.]\\n\\n🔍 What I See: [Describe specific visible indicators, e.g., "Ears are flattened, eyes are squinting"]'>",
+  "recommendation": "<Normal (0-2), Monitor (3-4), or Urgent Vet Visit (5+)>"
 }"""
 
-DOG_PROMPT = """You are an AI Veterinary Specialist.
-Analyze the image for a DOG's facial pain indicators.
-CRITICAL: If the image does NOT clearly contain a DOG (e.g. it is a human, cat, or object), you MUST set "is_target_animal" to false.
+DOG_PROMPT = """You are an AI Veterinary Specialist specializing in canine behavior and pain assessment.
+Analyze the image for these DOG facial pain indicators:
+1. EYES: Relaxed and soft vs. orbital tightening (squinting), "whale eye", or glazed look.
+2. EARS: Neutral/forward vs. pinned back, held low, or wide apart (asymmetrical).
+3. MUZZLE/MOUTH: Relaxed jaw vs. tightened lips (grimace), furrowed brow, or tense muzzle.
+4. BROW TENSION: Smooth forehead vs. furrowed or "worried" brow.
+5. OVERALL EXPRESSION: Bright and alert vs. anxious, depressed, or withdrawn.
+
+INSTRUCTIONS:
+- Evaluate tension in the facial muscles. Do not default to 0. 
+- A score of 0 is for a completely relaxed, happy dog. 
+- Higher scores (5-10) should be reserved for clear signs of distress, squinting, or severe ear pinning.
+- If the image does NOT clearly contain a DOG, set "is_target_animal" to false.
 
 Respond ONLY with valid JSON in this exact format:
 {
-  "is_target_animal": <boolean, true if dog, false otherwise>,
-  "score": <integer 0-10 estimating pain, MUST be 0 if not a dog>,
-  "confidence": <integer 0-100>,
-  "findings": "<If not a dog: 'Invalid subject'. If a dog, you MUST meticulously format your response exactly like this: '🩺 Health & Risk Level: ...\\n\\n🧑‍⚕️ Veterinary Advice: ...\\n\\n📋 Pain Score Explained: ...\\n\\n🔍 What I See: ...'>",
-  "recommendation": "<Normal, Monitor, or Urgent Vet Visit>"
+  "is_target_animal": <boolean>,
+  "score": <integer 0-10 estimating severity>,
+  "confidence": <integer 0-100 based on image clarity>,
+  "findings": "<If not a dog: 'Invalid subject'. If a dog, meticulously format as: '🩺 Health & Risk Level: [Briefly describe the risk]\\n\\n🧑‍⚕️ Veterinary Advice: [Specific actionable advice]\\n\\n📋 Pain Score Explained: [Breakdown of findings for Eyes, Ears, Muzzle]\\n\\n🔍 What I See: [Describe specific visible indicators, e.g., "The brow is furrowed and ears are pinned back"]'>",
+  "recommendation": "<Normal (0-3), Monitor (4-6), or Urgent Vet Visit (7+)>"
 }"""
 
 def _extract_json(text: str) -> dict:
@@ -136,8 +155,16 @@ def analyze_image(image_bytes: bytes, species: str) -> dict:
     # Validate and clamp values
     result["score"] = max(0, min(10, int(result.get("score", 0))))
     result["confidence"] = max(0, min(100, int(result.get("confidence", 0))))
-    if result.get("recommendation") not in ("Normal", "Monitor", "Urgent Vet Visit"):
-        result["recommendation"] = "Monitor"
+    # Clean and Validate Recommendation
+    rec = str(result.get("recommendation", "")).split('(')[0].strip()
+    if rec not in ("Normal", "Monitor", "Urgent Vet Visit"):
+        # Fallback based on score if the AI output is messy
+        score = result.get("score", 0)
+        if score <= 2: rec = "Normal"
+        elif score <= 5: rec = "Monitor"
+        else: rec = "Urgent Vet Visit"
+    
+    result["recommendation"] = rec
 
     # Remove the internal flag from result to prevent confusing frontend
     result.pop("is_target_animal", None)

@@ -22,14 +22,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
         children: [
           _buildBackground(),
           SafeArea(
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+            child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   _buildHeader(context),
-                  const SizedBox(height: 32),
+                  const SizedBox(height: 12),
                   
                   // Four Vertical Action Cards
                   _ActionCard(
@@ -39,7 +38,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     imageUrl: 'assets/images/dashboard/scan_bg_v2.png',
                     onTap: () => _showSpeciesSelection(context),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 12),
                   
                   _ActionCard(
                     title: 'REGISTER NEW PET',
@@ -51,7 +50,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       MaterialPageRoute(builder: (_) => const RegisterPetScreen()),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 12),
 
                   _ActionCard(
                     title: 'PET PASSPORTS',
@@ -64,7 +63,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     ),
                   ),
                   
-                  const SizedBox(height: 40),
+                  const SizedBox(height: 12),
                 ],
               ),
             ),
@@ -207,30 +206,56 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Text(
                 'WELCOME BACK, ${userName.toUpperCase()}',
                 style: TextStyle(
-                  color: Colors.white.withValues(alpha: 0.4),
+                  color: Colors.white.withValues(alpha: 0.3),
                   fontSize: 10,
                   fontWeight: FontWeight.w900,
-                  letterSpacing: 2.0,
+                  letterSpacing: 2.2,
                 ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: 6),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  const Text(
-                    'PetScan AI',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: -1.2,
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'PetScan',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 34,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1.5,
+                          ),
+                        ),
+                        TextSpan(
+                          text: ' AI',
+                          style: TextStyle(
+                            color: const Color(0xFF6C63FF),
+                            fontSize: 34,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: -1.5,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Image.asset(
-                    'assets/images/petscan_logo_clear.png',
-                    height: 32,
-                    fit: BoxFit.contain,
+                  const SizedBox(width: 10),
+                  Hero(
+                    tag: 'app_logo',
+                    child: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF6C63FF).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFF6C63FF).withValues(alpha: 0.3), width: 1.5),
+                      ),
+                      child: Image.asset(
+                        'assets/images/petscan_logo_clear.png',
+                        height: 24,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
                   ),
                 ],
               ),
@@ -310,7 +335,7 @@ class _ActionCard extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(30),
           child: GlassCard(
-            height: 175,
+            height: 130,
             padding: EdgeInsets.zero,
             borderRadius: 30,
             child: Stack(
@@ -329,9 +354,9 @@ class _ActionCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Colors.black.withValues(alpha: 0.8),
-                        Colors.black.withValues(alpha: 0.4),
-                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.85),
+                        Colors.black.withValues(alpha: 0.1),
+                        Colors.black.withValues(alpha: 0.6),
                       ],
                       begin: Alignment.centerLeft,
                       end: Alignment.centerRight,
@@ -339,26 +364,31 @@ class _ActionCard extends StatelessWidget {
                   ),
                 ),
               ),
-              // Subtle Gloss Shine
+              // Sophisticated Glass Shine Overlay
               Positioned(
                 top: -50,
-                left: -50,
-                child: Container(
-                  width: 150,
-                  height: 150,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        Colors.white.withValues(alpha: 0.1),
-                        Colors.transparent,
-                      ],
+                left: -20,
+                child: Transform.rotate(
+                  angle: -0.5,
+                  child: Container(
+                    width: 100,
+                    height: 300,
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.white.withValues(alpha: 0.0),
+                          Colors.white.withValues(alpha: 0.05),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
                     ),
                   ),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.all(28),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 0),
                 child: Row(
                   children: [
                     Container(
@@ -378,7 +408,7 @@ class _ActionCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      child: Icon(icon, color: Colors.white, size: 26),
+                        child: Icon(icon, color: Colors.white, size: 22),
                     ),
                     const SizedBox(width: 20),
                     Expanded(
@@ -390,12 +420,12 @@ class _ActionCard extends StatelessWidget {
                             title,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 19,
+                              fontSize: 16,
                               fontWeight: FontWeight.w900,
                               letterSpacing: 0.8,
                             ),
                           ),
-                          const SizedBox(height: 6),
+                          const SizedBox(height: 3),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                             decoration: BoxDecoration(

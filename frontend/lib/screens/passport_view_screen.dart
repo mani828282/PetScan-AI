@@ -94,23 +94,40 @@ class PassportViewScreen extends StatelessWidget {
   Widget _passportHeader() {
     final species = petData['species'] as String? ?? 'dog';
     return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFF6C63FF),
-            borderRadius: BorderRadius.circular(8),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF6C63FF), Color(0xFF8B8BFF)],
+            ),
+            borderRadius: BorderRadius.circular(30),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6C63FF).withValues(alpha: 0.3),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          child: const Text('DIGITAL PASSPORT',
+          child: const Text('OFFICIAL PASSPORT',
               style: TextStyle(
                   color: Colors.white,
-                  fontSize: 10,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 1.5)),
+                  fontSize: 9,
+                  fontWeight: FontWeight.w900,
+                  letterSpacing: 2.0)),
         ),
-        const Spacer(),
-        Text(species == 'dog' ? '🐕' : '🐈',
-            style: const TextStyle(fontSize: 28)),
+        Container(
+          padding: const EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: Colors.white.withValues(alpha: 0.05),
+            shape: BoxShape.circle,
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          ),
+          child: Text(species == 'dog' ? '🐕' : '🐈',
+              style: const TextStyle(fontSize: 22)),
+        ),
       ],
     );
   }
@@ -210,27 +227,50 @@ class PassportViewScreen extends StatelessWidget {
   Widget _qrSection(String url) {
     return Column(
       children: [
-        const Text('SCAN TO VIEW PROFILE',
+        const Text('SECURE QR IDENTIFIER',
             style: TextStyle(
-                color: Colors.white38,
-                fontSize: 10,
-                letterSpacing: 1.5,
-                fontWeight: FontWeight.w700)),
-        const SizedBox(height: 14),
+                color: Colors.white24,
+                fontSize: 9,
+                letterSpacing: 2.0,
+                fontWeight: FontWeight.w900)),
+        const SizedBox(height: 18),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.4),
+                blurRadius: 30,
+                offset: const Offset(0, 10),
+              ),
+            ],
           ),
           child: QrImageView(
             data: url.isNotEmpty ? url : 'https://petscan.app',
             version: QrVersions.auto,
-            size: 150,
+            size: 140,
+            eyeStyle: const QrEyeStyle(
+              eyeShape: QrEyeShape.square,
+              color: Colors.black,
+            ),
+            dataModuleStyle: const QrDataModuleStyle(
+              dataModuleShape: QrDataModuleShape.square,
+              color: Colors.black,
+            ),
           ),
         ),
-        const SizedBox(height: 10),
-        Text(url, style: const TextStyle(color: Colors.white30, fontSize: 10)),
+        const SizedBox(height: 16),
+        Text(
+          url.toUpperCase(),
+          style: TextStyle(
+            color: Colors.white.withValues(alpha: 0.15),
+            fontSize: 8,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.0,
+          ),
+        ),
       ],
     );
   }
