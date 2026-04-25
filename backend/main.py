@@ -113,16 +113,21 @@ os.makedirs(UPLOAD_DIR, exist_ok=True)
 def health_check():
     return {"status": "PetScan API is running 🐾"}
 
-# --- Global Error Handler for Debugging ---
+# --- Global Error Handler for Production ---
 from fastapi.responses import JSONResponse
-import traceback
+import logging
+
+# Configure logging to see errors in terminal but not in response
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("PetScanAPI")
 
 @app.exception_handler(Exception)
 async def global_exception_handler(request, exc):
+    logger.error(f"Unhandled exception: {exc}", exc_info=True)
     return JSONResponse(
         status_code=500,
-        content={"detail": str(exc), "traceback": traceback.format_exc()},
-        headers={"Access-Control-Allow-Origin": "*"}  # Ensure CORS even on crash
+        content={"detail": "An internal server error occurred. Please try again later."},
+        headers={"Access-Control-Allow-Origin": "*"}
     )
 
 
@@ -138,7 +143,8 @@ def test_db(db: Session = Depends(get_db)):
             "user_count": user_count,
         }
     except Exception as e:
-        return {"status": "❌ Database error", "error": str(e)}
+        logger.error(f"Database test error: {e}")
+        return {"status": "❌ Database error", "error": "Unable to connect to the database."}
 
 
 @app.get("/seed-dummy-user")
@@ -171,7 +177,8 @@ def seed_user(db: Session = Depends(get_db)):
         return {"status": "✅ Dummy user created successfully!", "email": test_email, "pass": test_pass}
     except Exception as e:
         db.rollback()
-        return {"status": "❌ Seed error", "error": str(e)}
+        logger.error(f"Seed error: {e}")
+        return {"status": "❌ Seed error", "error": "Operation failed."}
 
 
 # ── User Authentication ──────────────────────────────────────────────────────
@@ -337,7 +344,8 @@ async def analyze(
     try:
         ai_result = analyze_image(image_bytes, species)
     except Exception as e:
-        raise HTTPException(status_code=502, detail=f"Vision AI error: {str(e)}")
+        logger.error(f"Vision AI error: {e}")
+        raise HTTPException(status_code=502, detail="Vision AI analysis failed. Please try again.")
 
     # Save scan to DB
     db_scan = ScanHistory(

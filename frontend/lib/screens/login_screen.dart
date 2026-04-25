@@ -216,9 +216,9 @@ class _PetScanLoginPageState extends State<PetScanLoginPage> with TickerProvider
   }
 
   Widget _buildGradientButton() {
+    bool isHovered = false;
     return StatefulBuilder(
       builder: (context, setState) {
-        bool isHovered = false;
         return MouseRegion(
           onEnter: (_) => setState(() => isHovered = true),
           onExit: (_) => setState(() => isHovered = false),

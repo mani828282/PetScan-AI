@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../widgets/glass_card.dart';
 import '../services/api_service.dart';
 import 'login_screen.dart';
-import 'dashboard_screen.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -232,9 +231,9 @@ class _SignupScreenState extends State<SignupScreen> with TickerProviderStateMix
   }
 
   Widget _buildGradientButton() {
+    bool isHovered = false;
     return StatefulBuilder(
       builder: (context, setState) {
-        bool isHovered = false;
         return MouseRegion(
           onEnter: (_) => setState(() => isHovered = true),
           onExit: (_) => setState(() => isHovered = false),

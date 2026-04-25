@@ -242,7 +242,7 @@ class _RegisterPetScreenState extends State<RegisterPetScreen> {
       child: GlassCard(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
         child: DropdownButtonFormField<String>(
-          value: _selectedBreed,
+          initialValue: _selectedBreed,
           dropdownColor: const Color(0xFF1A1A2E),
           icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF6C63FF)),
           style: const TextStyle(color: Colors.white, fontSize: 16),
