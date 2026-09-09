@@ -4,6 +4,11 @@ __pycache__/
 *$py.class
 venv/
 .env
+backend/.env
+backend/uploads/
+*.pt
+*.pth
+checkpoints/
 
 # Flutter
 .dart_tool/

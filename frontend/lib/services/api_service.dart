@@ -59,9 +59,21 @@ class ApiService {
   }
 
   static void _handleNetworkError(dynamic e) {
-    if (e is Exception && !e.toString().contains('Exception: ')) {
-      throw Exception('Connection failed. Please check your internet.');
+    final errorString = e.toString().toLowerCase();
+    
+    // Catch specific network errors like ClientException in flutter web or ConnectionRefused
+    if (errorString.contains('clientexception') || 
+        errorString.contains('failed host lookup') ||
+        errorString.contains('connection refused') ||
+        errorString.contains('network') ||
+        errorString.contains('xmlhttprequest error') ||
+        errorString.contains('socketexception') ||
+        (e is Exception && !e.toString().contains('Exception: '))) {
+      throw Exception('Connection failed. Please check your internet or server status.');
     }
+    
+    // For specifically thrown exceptions from our own code, strip out the "Exception:" prefix natively if possible
+    // but the fallback in screens will do it anyway.
     throw e;
   }
 
