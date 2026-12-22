@@ -1,9 +1,9 @@
 # PetScan AI 🐾
-### Automated Feline & Canine Pain Assessment via Vision LLM & the Feline Grimace Scale
+### Automated Feline Pain Assessment via Vision Model & the Feline Grimace Scale
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.111.0-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![Flutter](https://img.shields.io/badge/Flutter-3.x-02569B?style=for-the-badge&logo=flutter&logoColor=white)](https://flutter.dev/)
-[![OpenRouter](https://img.shields.io/badge/OpenRouter-Free_Vision_API-6366F1?style=for-the-badge)](https://openrouter.ai/)
+[![OpenRouter](https://img.shields.io/badge/OpenRouter-Vision_API-6366F1?style=for-the-badge)](https://openrouter.ai/)
 [![Clinical Scale](https://img.shields.io/badge/Clinical_Scale-Feline_Grimace_Scale_(FGS)-blueviolet?style=for-the-badge)](https://www.nature.com/articles/s41598-019-55693-8)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
@@ -15,7 +15,7 @@ Pain recognition in companion animals—particularly felines (*Felis catus*)—i
 
 **PetScan AI** is a full-stack mobile and backend application designed to assist pet owners and veterinary triage workflows with **structured, automated pain assessment** from smartphone photos.
 
-Instead of a custom-trained local neural network, PetScan AI combines **Pillow-based image preprocessing** with **Vision-Language Models (VLMs) accessed via OpenRouter's free API**, guided by **clinically structured prompting** based on the **Feline Grimace Scale (FGS)** for cats and facial pain indicators for dogs. The system evaluates anatomical Action Units, computes a standardized pain score (0–10), and returns structured findings and triage recommendations.
+Instead of a custom-trained local neural network, PetScan AI combines **Pillow-based image preprocessing** with a **Vision Model accessed via OpenRouter's API**, guided by **clinically structured prompting** based on the **Feline Grimace Scale (FGS)**. The system evaluates five anatomical Action Units, computes a standardized pain score (0–10), and returns structured findings and triage recommendations.
 
 ```
 +---------------------------------------------------------------------------------------+
@@ -26,7 +26,7 @@ Instead of a custom-trained local neural network, PetScan AI combines **Pillow-b
 |  [ Image Preprocessing (Pillow: Central ROI Alignment & Contrast Normalization) ]     |
 |         │                                                                             |
 |         ▼                                                                             |
-|  [ OpenRouter Free Vision API + Structured Clinical FGS / Canine Prompting ]          |
+|  [ OpenRouter Vision API + Structured Clinical FGS Prompting ]                        |
 |         ├── AU1: Ear Position (0/1/2)                                                 |
 |         ├── AU2: Orbital Tightening (0/1/2)                                           |
 |         ├── AU3: Muzzle Tension (0/1/2)                                               |
@@ -71,16 +71,16 @@ $$\text{Composite FGS Score} = \sum_{i=1}^{5} \text{AU}_i \quad \in [0, 10]$$
 flowchart TD
     A[Input Pet Image] --> B[Pillow Preprocessing: Resize & Contrast Normalization]
     B --> C[Base64 Encoding]
-    C --> D[OpenRouter Free Vision LLM API]
-    E[FGS / Canine Clinical Prompt] --> D
+    C --> D[OpenRouter Vision Model API]
+    E[FGS Clinical Prompt] --> D
     D --> F[Strict JSON Extraction & Validation]
     F --> G[Composite Pain Score 0-10 + Confidence]
     F --> H[Structured Findings & Triage Recommendation]
 ```
 
 1. **Image Preprocessing (`vision_service.py`)**: Incoming images are normalized and aligned using Pillow (`PIL`) to improve clarity around the face (ears, eyes, muzzle, whiskers, and head posture).
-2. **Clinical Prompting**: A specialized system prompt instructs the Vision LLM to act as a veterinary specialist, verify that the target animal (cat or dog) is present, and strictly score each Action Unit according to the FGS (or canine facial pain indicators).
-3. **OpenRouter Free Vision API**: The preprocessed image and clinical prompt are sent to a vision-capable model on OpenRouter's free tier, returning a structured JSON payload with `is_target_animal`, `score`, `confidence`, `findings`, and `recommendation`.
+2. **Clinical Prompting**: A specialized system prompt instructs the Vision Model to act as a veterinary specialist, verify that a cat is present in the image, and strictly score each Action Unit according to the FGS.
+3. **OpenRouter Vision API**: The preprocessed image and clinical prompt are sent to a vision-capable model via OpenRouter, returning a structured JSON payload with `is_target_animal`, `score`, `confidence`, `findings`, and `recommendation`.
 
 > **Disclaimer**: PetScan AI is an assistive screening tool and is **not** a substitute for professional veterinary diagnosis or care.
 
@@ -118,7 +118,7 @@ petscan/
 ### 1. Prerequisites
 - **Python**: 3.10 or higher
 - **PostgreSQL**: Local or cloud instance
-- **OpenRouter API Key**: Free tier key from [openrouter.ai](https://openrouter.ai/)
+- **OpenRouter API Key**: API key from [openrouter.ai](https://openrouter.ai/)
 - **Flutter SDK**: 3.x+ with Dart 3.x
 
 ### 2. Backend Setup
@@ -162,7 +162,6 @@ flutter run
 ## 📑 Research References
 
 1. **Evangelista, J., Watanabe, R., Leung, V. S., Monteiro, B. P., O'Toole, E., Pang, D. S., & Steagall, P. V.** (2019). *Facial expressions of pain in cats: the development and validation of the Feline Grimace Scale*. **Scientific Reports**, 9(1), 19128. [DOI: 10.1038/s41598-019-55693-8](https://doi.org/10.1038/s41598-019-55693-8)
-2. **Holden, E., et al.** (2014). *Evaluation of facial expression in acute pain in dogs*. **Veterinary Anaesthesia and Analgesia**, 41(4), 433-441.
 
 ---
 
